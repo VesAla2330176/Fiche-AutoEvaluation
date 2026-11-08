@@ -36,8 +36,18 @@ const messageSauvegarde = document.getElementById("message-sauvegarde");
 const avatarInput = document.getElementById("avatarInput");
 const avatarPreview = document.getElementById("avatarPreview");
 
+// Sections de la fiche : clé Firestore, préfixe des boutons radio, nombre de critères, zone « Défis »
+const SECTIONS = [
+  { cle: "rigueur", prefixe: "rig", nb: 8, defisId: "defisSessionRigueurScientifique" },
+  { cle: "autonomie", prefixe: "aut", nb: 8, defisId: "defisSessionAutonomie" },
+  { cle: "sensCritique", prefixe: "crit", nb: 6, defisId: "defisSessionSensCritique" },
+  { cle: "collaboration", prefixe: "col", nb: 7, defisId: "defisSessionCollaboration" }
+];
+
 // Variable temporaire pour stocker le fichier image sélectionné
 let fichierSelectionne = null;
+// Dernière URL d'avatar réellement enregistrée (jamais l'aperçu local en base64)
+let avatarUrlEnregistree = "";
 
 /* -------------------------------------------------------------------------
    Démarrage
@@ -66,6 +76,7 @@ function demarrer() {
       ecranConnexion.hidden = false;
       motdepasse.value = "";
       fichierSelectionne = null;
+      avatarUrlEnregistree = "";
       if (avatarPreview) avatarPreview.src = "https://via.placeholder.com/100";
       if (evaluationForm) evaluationForm.reset();
     }
@@ -127,53 +138,65 @@ function demarrer() {
       const utilisateur = auth.currentUser;
       if (!utilisateur) return;
 
-      try {
-        afficherMessageSauvegarde("Sauvegarde en cours...", "neutre");
+      afficherMessageSauvegarde("Sauvegarde en cours...", "neutre");
 
-        let avatarUrl = avatarPreview.src; // Conserve l'URL existante par défaut
+      // Conserve l'URL déjà enregistrée par défaut
+      let avatarUrl = avatarUrlEnregistree;
+      let imageEchouee = false;
 
-        // 1. Si une nouvelle image a été sélectionnée, on l'uploade sur Supabase
-        if (fichierSelectionne) {
+      // 1. Si une nouvelle image a été sélectionnée, on tente de l'uploader sur Supabase.
+      //    Un échec ici n'empêche PAS la sauvegarde de la fiche.
+      if (fichierSelectionne) {
+        try {
           const nomFichierUnique = `objets/${utilisateur.uid}_${nomDeFichierSur(fichierSelectionne.name)}`;
-          
-          const { data: uploadData, error: uploadError } = await bucket.upload(nomFichierUnique, fichierSelectionne, {
+
+          const { error: uploadError } = await bucket.upload(nomFichierUnique, fichierSelectionne, {
             upsert: true
           });
-
           if (uploadError) throw uploadError;
 
           // Récupération de l'URL publique de l'image Supabase
           const { data: urlData } = bucket.getPublicUrl(nomFichierUnique);
           avatarUrl = urlData.publicUrl;
+        } catch (erreurImage) {
+          console.error("Échec de l'envoi de l'image :", erreurImage);
+          imageEchouee = true;
         }
+      }
 
+      try {
         // 2. Construction des blocs de données
-        const rigueur = {};
-        for (let i = 1; i <= 8; i++) {
-          rigueur[`rig${i}`] = evaluationForm.elements[`rig${i}`]?.value || "";
-        }
-
-        const autonomie = {};
-        for (let i = 1; i <= 8; i++) {
-          autonomie[`aut${i}`] = evaluationForm.elements[`aut${i}`]?.value || "";
-        }
-
         const data = {
-          nom: document.getElementById('nomComplet')?.value || "",
-          session: document.getElementById('sessionActuelle')?.value || "Automne 2026",
-          defis: document.getElementById('defisSession')?.value || "",
+          nomCompletEleve : document.getElementById('nomCompletEleve')?.value || "",
+          nomProfesseur: document.getElementById('nomProfesseur')?.value.trim() || "",
+          session: document.getElementById('sessionActuelle')?.value || "Hiver",
+          cours: evaluationForm.elements['cours1']?.value || "",
           avatarUrl: avatarUrl, // Stockage de l'URL Supabase dans Firestore
-          rigueur: rigueur,
-          autonomie: autonomie,
+          defis: {},
           derniereMiseAJour: new Date().toISOString()
         };
+
+        for (const section of SECTIONS) {
+          const reponses = {};
+          for (let i = 1; i <= section.nb; i++) {
+            reponses[`${section.prefixe}${i}`] = evaluationForm.elements[`${section.prefixe}${i}`]?.value || "";
+          }
+          data[section.cle] = reponses;
+          data.defis[section.cle] = document.getElementById(section.defisId)?.value || "";
+        }
 
         // 3. Sauvegarde globale dans Firestore
         await setDoc(doc(db, "evaluations", utilisateur.uid), data);
         
-        // Réinitialisation de la variable de sélection temporaire après succès
-        fichierSelectionne = null;
-        afficherMessageSauvegarde("Fiche et image enregistrées avec succès !", "succes");
+        avatarUrlEnregistree = avatarUrl;
+
+        if (imageEchouee) {
+          // On garde fichierSelectionne pour retenter l'envoi à la prochaine sauvegarde
+          afficherMessageSauvegarde("Fiche enregistrée, mais l'image n'a pas pu être envoyée. Réessayez plus tard.", "erreur");
+        } else {
+          fichierSelectionne = null;
+          afficherMessageSauvegarde("Fiche enregistrée avec succès !", "succes");
+        }
 
       } catch (erreur) {
         console.error(erreur);
@@ -189,28 +212,33 @@ function demarrer() {
       if (docSnap.exists()) {
         const data = docSnap.data();
 
-        if (document.getElementById('nomComplet')) document.getElementById('nomComplet').value = data.nom || "";
+        if (document.getElementById('nomCompletEleve')) document.getElementById('nomCompletEleve').value = data.nomCompletEleve || "";
+        if (document.getElementById('nomProfesseur')) document.getElementById('nomProfesseur').value = data.nomProfesseur || "";
         if (document.getElementById('sessionActuelle')) document.getElementById('sessionActuelle').value = data.session || "Automne 2026";
-        if (document.getElementById('defisSession')) document.getElementById('defisSession').value = data.defis || "";
-        
-        // Affichage de l'image de profil enregistrée s'il y en a une
-        if (data.avatarUrl && avatarPreview) {
-          avatarPreview.src = data.avatarUrl;
+        if (data.cours && evaluationForm?.elements['cours1']) {
+          evaluationForm.elements['cours1'].value = data.cours;
         }
 
-        if (data.rigueur && evaluationForm) {
-          for (let i = 1; i <= 8; i++) {
-            if (data.rigueur[`rig${i}`] && evaluationForm.elements[`rig${i}`]) {
-              evaluationForm.elements[`rig${i}`].value = data.rigueur[`rig${i}`];
+        // Affichage de l'image de profil enregistrée s'il y en a une
+        // (on ignore une ancienne image base64 qui aurait pu être enregistrée par erreur)
+        if (data.avatarUrl && data.avatarUrl.startsWith("http")) {
+          avatarUrlEnregistree = data.avatarUrl;
+          if (avatarPreview) avatarPreview.src = data.avatarUrl;
+        }
+
+        for (const section of SECTIONS) {
+          const reponses = data[section.cle];
+          if (reponses && evaluationForm) {
+            for (let i = 1; i <= section.nb; i++) {
+              const nom = `${section.prefixe}${i}`;
+              if (reponses[nom] && evaluationForm.elements[nom]) {
+                evaluationForm.elements[nom].value = reponses[nom];
+              }
             }
           }
-        }
-
-        if (data.autonomie && evaluationForm) {
-          for (let i = 1; i <= 8; i++) {
-            if (data.autonomie[`aut${i}`] && evaluationForm.elements[`aut${i}`]) {
-              evaluationForm.elements[`aut${i}`].value = data.autonomie[`aut${i}`];
-            }
+          const zoneDefis = document.getElementById(section.defisId);
+          if (zoneDefis && data.defis && typeof data.defis === "object") {
+            zoneDefis.value = data.defis[section.cle] || "";
           }
         }
       }
