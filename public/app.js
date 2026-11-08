@@ -1,4 +1,4 @@
-import init, { configurationManquante } from "./common/init.js";
+import init, { configurationManquante, supabase, bucket, nomDeFichierSur } from "./common/init.js";
 
 import {
   onAuthStateChanged,
@@ -30,9 +30,24 @@ const boutonConnexion = document.getElementById("connexion");
 const boutonInscription = document.getElementById("inscription");
 const boutonDeconnexion = document.getElementById("deconnexion");
 
-// Éléments du formulaire Firestore
+// Éléments du formulaire Firestore & Supabase Avatar
 const evaluationForm = document.getElementById("evaluationForm");
 const messageSauvegarde = document.getElementById("message-sauvegarde");
+const avatarInput = document.getElementById("avatarInput");
+const avatarPreview = document.getElementById("avatarPreview");
+
+// Sections de la fiche : clé Firestore, préfixe des boutons radio, nombre de critères, zone « Défis »
+const SECTIONS = [
+  { cle: "rigueur", prefixe: "rig", nb: 8, defisId: "defisSessionRigueurScientifique" },
+  { cle: "autonomie", prefixe: "aut", nb: 8, defisId: "defisSessionAutonomie" },
+  { cle: "sensCritique", prefixe: "crit", nb: 6, defisId: "defisSessionSensCritique" },
+  { cle: "collaboration", prefixe: "col", nb: 7, defisId: "defisSessionCollaboration" }
+];
+
+// Variable temporaire pour stocker le fichier image sélectionné
+let fichierSelectionne = null;
+// Dernière URL d'avatar réellement enregistrée (jamais l'aperçu local en base64)
+let avatarUrlEnregistree = "";
 
 /* -------------------------------------------------------------------------
    Démarrage
@@ -54,15 +69,33 @@ function demarrer() {
       ecranConnexion.hidden = true;
       ecranAccueil.hidden = false;
 
-      // Charger les données Firestore de l'utilisateur
+      // Charger les données Firestore de l'utilisateur (incluant l'avatar)
       await chargerDonnees(utilisateur.uid, db);
     } else {
       ecranAccueil.hidden = true;
       ecranConnexion.hidden = false;
       motdepasse.value = "";
+      fichierSelectionne = null;
+      avatarUrlEnregistree = "";
+      if (avatarPreview) avatarPreview.src = "https://via.placeholder.com/100";
       if (evaluationForm) evaluationForm.reset();
     }
   });
+
+  /* ---------- GESTION DE L'APERÇU DE L'AVATAR ---------- */
+  if (avatarInput) {
+    avatarInput.addEventListener("change", (e) => {
+      const fichier = e.target.files[0];
+      if (fichier) {
+        fichierSelectionne = fichier;
+        const lecteur = new FileReader();
+        lecteur.onload = (event) => {
+          avatarPreview.src = event.target.result;
+        };
+        lecteur.readAsDataURL(fichier);
+      }
+    });
+  }
 
   /* ---------- CONNEXION ---------- */
   boutonConnexion.addEventListener("click", () => {
@@ -98,36 +131,73 @@ function demarrer() {
       .catch((erreur) => console.error(erreur));
   });
 
-  /* ---------- SAUVEGARDE FIRESTORE ---------- */
+  /* ---------- SAUVEGARDE FIRESTORE & SUPABASE STORAGE ---------- */
   if (evaluationForm) {
     evaluationForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const utilisateur = auth.currentUser;
       if (!utilisateur) return;
 
-      const rigueur = {};
-      for (let i = 1; i <= 8; i++) {
-        rigueur[`rig${i}`] = evaluationForm.elements[`rig${i}`]?.value || "";
-      }
+      afficherMessageSauvegarde("Sauvegarde en cours...", "neutre");
 
-      const autonomie = {};
-      for (let i = 1; i <= 8; i++) {
-        autonomie[`aut${i}`] = evaluationForm.elements[`aut${i}`]?.value || "";
-      }
+      // Conserve l'URL déjà enregistrée par défaut
+      let avatarUrl = avatarUrlEnregistree;
+      let imageEchouee = false;
 
-      const data = {
-        nom: document.getElementById('nomComplet')?.value || "",
-        session: document.getElementById('sessionActuelle')?.value || "Automne 2026",
-        defis: document.getElementById('defisSession')?.value || "",
-        rigueur: rigueur,
-        autonomie: autonomie,
-        derniereMiseAJour: new Date().toISOString()
-      };
+      // 1. Si une nouvelle image a été sélectionnée, on tente de l'uploader sur Supabase.
+      //    Un échec ici n'empêche PAS la sauvegarde de la fiche.
+      if (fichierSelectionne) {
+        try {
+          const nomFichierUnique = `objets/${utilisateur.uid}_${nomDeFichierSur(fichierSelectionne.name)}`;
+
+          const { error: uploadError } = await bucket.upload(nomFichierUnique, fichierSelectionne, {
+            upsert: true
+          });
+          if (uploadError) throw uploadError;
+
+          // Récupération de l'URL publique de l'image Supabase
+          const { data: urlData } = bucket.getPublicUrl(nomFichierUnique);
+          avatarUrl = urlData.publicUrl;
+        } catch (erreurImage) {
+          console.error("Échec de l'envoi de l'image :", erreurImage);
+          imageEchouee = true;
+        }
+      }
 
       try {
-        afficherMessageSauvegarde("Sauvegarde en cours...", "neutre");
+        // 2. Construction des blocs de données
+        const data = {
+          nomCompletEleve : document.getElementById('nomCompletEleve')?.value || "",
+          nomProfesseur: document.getElementById('nomProfesseur')?.value.trim() || "",
+          session: document.getElementById('sessionActuelle')?.value || "Hiver",
+          cours: evaluationForm.elements['cours1']?.value || "",
+          avatarUrl: avatarUrl, // Stockage de l'URL Supabase dans Firestore
+          defis: {},
+          derniereMiseAJour: new Date().toISOString()
+        };
+
+        for (const section of SECTIONS) {
+          const reponses = {};
+          for (let i = 1; i <= section.nb; i++) {
+            reponses[`${section.prefixe}${i}`] = evaluationForm.elements[`${section.prefixe}${i}`]?.value || "";
+          }
+          data[section.cle] = reponses;
+          data.defis[section.cle] = document.getElementById(section.defisId)?.value || "";
+        }
+
+        // 3. Sauvegarde globale dans Firestore
         await setDoc(doc(db, "evaluations", utilisateur.uid), data);
-        afficherMessageSauvegarde("Fiche enregistrée avec succès !", "succes");
+        
+        avatarUrlEnregistree = avatarUrl;
+
+        if (imageEchouee) {
+          // On garde fichierSelectionne pour retenter l'envoi à la prochaine sauvegarde
+          afficherMessageSauvegarde("Fiche enregistrée, mais l'image n'a pas pu être envoyée. Réessayez plus tard.", "erreur");
+        } else {
+          fichierSelectionne = null;
+          afficherMessageSauvegarde("Fiche enregistrée avec succès !", "succes");
+        }
+
       } catch (erreur) {
         console.error(erreur);
         afficherMessageSauvegarde("Erreur lors de la sauvegarde.", "erreur");
@@ -142,23 +212,33 @@ function demarrer() {
       if (docSnap.exists()) {
         const data = docSnap.data();
 
-        if (document.getElementById('nomComplet')) document.getElementById('nomComplet').value = data.nom || "";
+        if (document.getElementById('nomCompletEleve')) document.getElementById('nomCompletEleve').value = data.nomCompletEleve || "";
+        if (document.getElementById('nomProfesseur')) document.getElementById('nomProfesseur').value = data.nomProfesseur || "";
         if (document.getElementById('sessionActuelle')) document.getElementById('sessionActuelle').value = data.session || "Automne 2026";
-        if (document.getElementById('defisSession')) document.getElementById('defisSession').value = data.defis || "";
-
-        if (data.rigueur && evaluationForm) {
-          for (let i = 1; i <= 8; i++) {
-            if (data.rigueur[`rig${i}`] && evaluationForm.elements[`rig${i}`]) {
-              evaluationForm.elements[`rig${i}`].value = data.rigueur[`rig${i}`];
-            }
-          }
+        if (data.cours && evaluationForm?.elements['cours1']) {
+          evaluationForm.elements['cours1'].value = data.cours;
         }
 
-        if (data.autonomie && evaluationForm) {
-          for (let i = 1; i <= 8; i++) {
-            if (data.autonomie[`aut${i}`] && evaluationForm.elements[`aut${i}`]) {
-              evaluationForm.elements[`aut${i}`].value = data.autonomie[`aut${i}`];
+        // Affichage de l'image de profil enregistrée s'il y en a une
+        // (on ignore une ancienne image base64 qui aurait pu être enregistrée par erreur)
+        if (data.avatarUrl && data.avatarUrl.startsWith("http")) {
+          avatarUrlEnregistree = data.avatarUrl;
+          if (avatarPreview) avatarPreview.src = data.avatarUrl;
+        }
+
+        for (const section of SECTIONS) {
+          const reponses = data[section.cle];
+          if (reponses && evaluationForm) {
+            for (let i = 1; i <= section.nb; i++) {
+              const nom = `${section.prefixe}${i}`;
+              if (reponses[nom] && evaluationForm.elements[nom]) {
+                evaluationForm.elements[nom].value = reponses[nom];
+              }
             }
+          }
+          const zoneDefis = document.getElementById(section.defisId);
+          if (zoneDefis && data.defis && typeof data.defis === "object") {
+            zoneDefis.value = data.defis[section.cle] || "";
           }
         }
       }

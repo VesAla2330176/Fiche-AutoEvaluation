@@ -17,246 +17,482 @@
     </div>
   </header>
 
-    <div id="ecran-attente" class="carte">
-      <p>Chargement en cours...</p>
+  <div id="ecran-attente" class="carte">
+    <p>Chargement en cours...</p>
+  </div>
+
+  <section id="ecran-connexion" class="carte" hidden>
+    <div class="avatar-container">
+      <img class="avatar" src="photo.png" alt="Avatar utilisateur" />
+    </div>
+    <h1>Connexion</h1>
+    <p class="sous-titre">Entrez vos identifiants pour accéder à votre formulaire.</p>
+
+    <div class="champ-groupe">
+      <label for="courriel">Courriel</label>
+      <input id="courriel" type="email" autocomplete="email" placeholder="vous@exemple.com" />
     </div>
 
-    <section id="ecran-connexion" class="carte" hidden>
-      <div class="avatar-container">
-        <img class="avatar" src="photo.png" alt="Avatar utilisateur" />
-      </div>
-      <h1>Connexion</h1>
-      <p class="sous-titre">Entrez vos identifiants pour accéder à votre formulaire.</p>
+    <div class="champ-groupe">
+      <label for="motdepasse">Mot de passe</label>
+      <input id="motdepasse" type="password" autocomplete="current-password" placeholder="Au moins 6 caractères" />
+    </div>
 
-      <div class="champ-groupe">
-        <label for="courriel">Courriel</label>
-        <input id="courriel" type="email" autocomplete="email" placeholder="vous@exemple.com" />
-      </div>
+    <button id="connexion" type="button" class="btn-principal">Se connecter</button>
+    <p id="message" class="message"></p>
 
-      <div class="champ-groupe">
-        <label for="motdepasse">Mot de passe</label>
-        <input id="motdepasse" type="password" autocomplete="current-password" placeholder="Au moins 6 caractères" />
-      </div>
+    <p class="bas-de-carte">
+      Pas encore de compte ?
+      <button id="inscription" type="button" class="lien">Créer un compte</button>
+    </p>
+  </section>
 
-      <button id="connexion" type="button" class="btn-principal">Se connecter</button>
-      <p id="message" class="message"></p>
+  <section id="ecran-accueil" class="carte ecran-large" hidden>
+    <div class="en-tete-accueil">
+      <p class="identite" id="identite"></p>
+      <button id="deconnexion" type="button" class="secondaire">Se déconnecter</button>
+    </div>
 
-      <p class="bas-de-carte">
-        Pas encore de compte ?
-        <button id="inscription" type="button" class="lien">Créer un compte</button>
-      </p>
-    </section>
+    <h1>Fiche d'autoévaluation</h1>
+    <p class="sous-titre">Vos réponses sont enregistrées dans votre espace personnel.</p>
 
-    <section id="ecran-accueil" class="carte ecran-large" hidden>
-      <div class="en-tete-accueil">
-        <p class="identite" id="identite"></p>
-        <button id="deconnexion" type="button" class="secondaire">Se déconnecter</button>
-      </div>
+    <div class="aide-box">
+      <h4>Guide d'utilisation</h4>
+      <p>Évaluez objectivement vos compétences pour chaque critère en sélectionnant la fréquence correspondante. Vos
+        données vous permettent de suivre votre progression tout au long de votre parcours en Sciences de la Nature.</p>
+    </div>
 
-      <h1>Fiche d'autoévaluation</h1>
-      <p class="sous-titre">Vos réponses sont enregistrées en temps réel dans votre espace personnel.</p>
-
-      <div class="aide-box">
-        <h4>Guide d'utilisation</h4>
-        <p>Évaluez objectivement vos compétences pour chaque critère en sélectionnant la fréquence correspondante. Vos données vous permettent de suivre votre progression tout au long de votre parcours en Sciences de la Nature.</p>
-      </div>
-
-      <form id="evaluationForm">
-        <div class="form-group">
-          <h3>Identification</h3>
-          <div class="grille-2cols">
+    <form id="evaluationForm">
+      <div class="form-group">
+        <h3>Identification</h3>
+        <div style="display: flex; gap: 20px; align-items: center;">
+          <div class="profile-upload-container" style="text-align: center; flex-shrink: 0;">
+            <label for="avatarInput" style="cursor: pointer; display: block;" title="Cliquer pour changer l'image">
+              <img id="avatarPreview" src="https://via.placeholder.com/100" alt="Profil"
+                style="width: 100px; height: 100px; object-fit: cover; border-radius: 8px; border: 2px dashed #ccc;" />
+              <span style="font-size: 0.75rem; display: block; margin-top: 4px; color: #666;">Photo de profil</span>
+            </label>
+            <input type="file" id="avatarInput" accept="image/*" style="display: none;" />
+          </div>
+          <div class="grille-2cols" style="flex: 1;">
             <div>
-              <label for="nomComplet">Nom complet</label>
-              <input type="text" id="nomComplet" placeholder="Votre nom complet" required />
+              <label for="nomCompletEleve">Nom complet élève</label>
+              <input type="text" id="nomCompletEleve" placeholder="Votre nom complet" required />
             </div>
             <div>
-              <label for="sessionActuelle">Session</label>
-              <select id="sessionActuelle" class="select-style">
-                <option value="Automne 2026">Automne 2026</option>
-                <option value="Hiver 2027">Hiver 2027</option>
-              </select>
+              <label for="nomProfesseur">Nom professeur</label>
+              <input type="text" id="nomProfesseur" placeholder="Le nom de votre professeur" required />
             </div>
           </div>
         </div>
-
-        <div class="form-group">
-          <h3>1. Rigueur scientifique</h3>
-
-          <div class="critere">
-            <span class="critere-label">1.1 J’applique les règles et procédures en vigueur.</span>
-            <div class="options">
-              <label class="option-chip"><input type="radio" name="rig1" value="Toujours"> <span>Toujours</span></label>
-              <label class="option-chip"><input type="radio" name="rig1" value="Régulièrement"> <span>Régulièrement</span></label>
-              <label class="option-chip"><input type="radio" name="rig1" value="Parfois"> <span>Parfois</span></label>
-              <label class="option-chip"><input type="radio" name="rig1" value="Jamais"> <span>Jamais</span></label>
-            </div>
+        <div>
+          <label for="sessionActuelle">Session</label>
+          <select id="sessionActuelle" class="select-style">
+            <option value="Automne 2026">Automne 2026</option>
+            <option value="Hiver 2027">Hiver 2027</option>
+          </select>
+        </div>
+        <div class="critere">
+          <span class="critere-label">Cours</span>
+          <div class="options">
+            <label class="option-chip"><input type="radio" name="cours1" value="201-SN2-RE"> <span>201-SN2-RE<br> Calcul
+                différentiel </span></label>
+            <label class="option-chip"><input type="radio" name="cours1" value="202-SN1-RE">
+              <span>202-SN1-RE<br> Chimie générale</span></label>
+            <label class="option-chip"><input type="radio" name="cours1" value="203-SN3-RE"> <span>203-SN3-RE<br> Ondes
+                et physique moderne</span></label>
+            <label class="option-chip"><input type="radio" name="cours1" value="360-SPN-JQ"> <span>360-SPN-JQ<br>
+                ESP</span></label>
           </div>
+        </div>
+      </div>
 
-          <div class="critere">
-            <span class="critere-label">1.2 Le travail fourni est conforme aux exigences.</span>
-            <div class="options">
-              <label class="option-chip"><input type="radio" name="rig2" value="Toujours"> <span>Toujours</span></label>
-              <label class="option-chip"><input type="radio" name="rig2" value="Régulièrement"> <span>Régulièrement</span></label>
-              <label class="option-chip"><input type="radio" name="rig2" value="Parfois"> <span>Parfois</span></label>
-              <label class="option-chip"><input type="radio" name="rig2" value="Jamais"> <span>Jamais</span></label>
-            </div>
-          </div>
+      <div class="form-group">
+        <h3>1. Rigueur scientifique</h3>
 
-          <div class="critere">
-            <span class="critere-label">1.3 Je fournis des explications et des résultats clairs et concis.</span>
-            <div class="options">
-              <label class="option-chip"><input type="radio" name="rig3" value="Toujours"> <span>Toujours</span></label>
-              <label class="option-chip"><input type="radio" name="rig3" value="Régulièrement"> <span>Régulièrement</span></label>
-              <label class="option-chip"><input type="radio" name="rig3" value="Parfois"> <span>Parfois</span></label>
-              <label class="option-chip"><input type="radio" name="rig3" value="Jamais"> <span>Jamais</span></label>
-            </div>
-          </div>
-
-          <div class="critere">
-            <span class="critere-label">1.4 J’indique systématiquement les unités associées à chaque chiffre.</span>
-            <div class="options">
-              <label class="option-chip"><input type="radio" name="rig4" value="Toujours"> <span>Toujours</span></label>
-              <label class="option-chip"><input type="radio" name="rig4" value="Régulièrement"> <span>Régulièrement</span></label>
-              <label class="option-chip"><input type="radio" name="rig4" value="Parfois"> <span>Parfois</span></label>
-              <label class="option-chip"><input type="radio" name="rig4" value="Jamais"> <span>Jamais</span></label>
-            </div>
-          </div>
-
-          <div class="critere">
-            <span class="critere-label">1.5 Le nombre de chiffres significatifs est correct.</span>
-            <div class="options">
-              <label class="option-chip"><input type="radio" name="rig5" value="Toujours"> <span>Toujours</span></label>
-              <label class="option-chip"><input type="radio" name="rig5" value="Régulièrement"> <span>Régulièrement</span></label>
-              <label class="option-chip"><input type="radio" name="rig5" value="Parfois"> <span>Parfois</span></label>
-              <label class="option-chip"><input type="radio" name="rig5" value="Jamais"> <span>Jamais</span></label>
-            </div>
-          </div>
-
-          <div class="critere">
-            <span class="critere-label">1.6 Les symboles et la terminologie sont utilisés de manière conforme.</span>
-            <div class="options">
-              <label class="option-chip"><input type="radio" name="rig6" value="Toujours"> <span>Toujours</span></label>
-              <label class="option-chip"><input type="radio" name="rig6" value="Régulièrement"> <span>Régulièrement</span></label>
-              <label class="option-chip"><input type="radio" name="rig6" value="Parfois"> <span>Parfois</span></label>
-              <label class="option-chip"><input type="radio" name="rig6" value="Jamais"> <span>Jamais</span></label>
-            </div>
-          </div>
-
-          <div class="critere">
-            <span class="critere-label">1.7 J’indique un exemple de calcul dans mes comptes-rendus.</span>
-            <div class="options">
-              <label class="option-chip"><input type="radio" name="rig7" value="Toujours"> <span>Toujours</span></label>
-              <label class="option-chip"><input type="radio" name="rig7" value="Régulièrement"> <span>Régulièrement</span></label>
-              <label class="option-chip"><input type="radio" name="rig7" value="Parfois"> <span>Parfois</span></label>
-              <label class="option-chip"><input type="radio" name="rig7" value="Jamais"> <span>Jamais</span></label>
-            </div>
-          </div>
-
-          <div class="critere">
-            <span class="critere-label">1.8 Je cite les sources avec intégrité.</span>
-            <div class="options">
-              <label class="option-chip"><input type="radio" name="rig8" value="Toujours"> <span>Toujours</span></label>
-              <label class="option-chip"><input type="radio" name="rig8" value="Régulièrement"> <span>Régulièrement</span></label>
-              <label class="option-chip"><input type="radio" name="rig8" value="Parfois"> <span>Parfois</span></label>
-              <label class="option-chip"><input type="radio" name="rig8" value="Jamais"> <span>Jamais</span></label>
-            </div>
+        <div class="critere">
+          <span class="critere-label">1.1 J’applique les règles et procédures en vigueur.</span>
+          <div class="options">
+            <label class="option-chip"><input type="radio" name="rig1" value="Toujours"> <span>Toujours</span></label>
+            <label class="option-chip"><input type="radio" name="rig1" value="Régulièrement">
+              <span>Régulièrement</span></label>
+            <label class="option-chip"><input type="radio" name="rig1" value="Parfois"> <span>Parfois</span></label>
+            <label class="option-chip"><input type="radio" name="rig1" value="Jamais"> <span>Jamais</span></label>
+            <label class="option-chip"><input type="radio" name="rig1" value="NA/NO"> <span>NA/NO</span></label>
           </div>
         </div>
 
-        <div class="form-group">
-          <h3>2. Autonomie</h3>
-
-          <div class="critere">
-            <span class="critere-label">2.1 Je prends des décisions par moi-même et démontre de l’initiative.</span>
-            <div class="options">
-              <label class="option-chip"><input type="radio" name="aut1" value="Toujours"> <span>Toujours</span></label>
-              <label class="option-chip"><input type="radio" name="aut1" value="Régulièrement"> <span>Régulièrement</span></label>
-              <label class="option-chip"><input type="radio" name="aut1" value="Parfois"> <span>Parfois</span></label>
-              <label class="option-chip"><input type="radio" name="aut1" value="Jamais"> <span>Jamais</span></label>
-            </div>
-          </div>
-
-          <div class="critere">
-            <span class="critere-label">2.2 Je recherche l’information nécessaire.</span>
-            <div class="options">
-              <label class="option-chip"><input type="radio" name="aut2" value="Toujours"> <span>Toujours</span></label>
-              <label class="option-chip"><input type="radio" name="aut2" value="Régulièrement"> <span>Régulièrement</span></label>
-              <label class="option-chip"><input type="radio" name="aut2" value="Parfois"> <span>Parfois</span></label>
-              <label class="option-chip"><input type="radio" name="aut2" value="Jamais"> <span>Jamais</span></label>
-            </div>
-          </div>
-
-          <div class="critere">
-            <span class="critere-label">2.3 Je travaille efficacement sans supervision.</span>
-            <div class="options">
-              <label class="option-chip"><input type="radio" name="aut3" value="Toujours"> <span>Toujours</span></label>
-              <label class="option-chip"><input type="radio" name="aut3" value="Régulièrement"> <span>Régulièrement</span></label>
-              <label class="option-chip"><input type="radio" name="aut3" value="Parfois"> <span>Parfois</span></label>
-              <label class="option-chip"><input type="radio" name="aut3" value="Jamais"> <span>Jamais</span></label>
-            </div>
-          </div>
-
-          <div class="critere">
-            <span class="critere-label">2.4 Je demande du soutien quand j’en ai besoin.</span>
-            <div class="options">
-              <label class="option-chip"><input type="radio" name="aut4" value="Toujours"> <span>Toujours</span></label>
-              <label class="option-chip"><input type="radio" name="aut4" value="Régulièrement"> <span>Régulièrement</span></label>
-              <label class="option-chip"><input type="radio" name="aut4" value="Parfois"> <span>Parfois</span></label>
-              <label class="option-chip"><input type="radio" name="aut4" value="Jamais"> <span>Jamais</span></label>
-            </div>
-          </div>
-
-          <div class="critere">
-            <span class="critere-label">2.5 Je compose avec les contraintes afin de poursuivre mon travail.</span>
-            <div class="options">
-              <label class="option-chip"><input type="radio" name="aut5" value="Toujours"> <span>Toujours</span></label>
-              <label class="option-chip"><input type="radio" name="aut5" value="Régulièrement"> <span>Régulièrement</span></label>
-              <label class="option-chip"><input type="radio" name="aut5" value="Parfois"> <span>Parfois</span></label>
-              <label class="option-chip"><input type="radio" name="aut5" value="Jamais"> <span>Jamais</span></label>
-            </div>
-          </div>
-
-          <div class="critere">
-            <span class="critere-label">2.6 Je planifie mon temps de manière à respecter les échéanciers.</span>
-            <div class="options">
-              <label class="option-chip"><input type="radio" name="aut6" value="Toujours"> <span>Toujours</span></label>
-              <label class="option-chip"><input type="radio" name="aut6" value="Régulièrement"> <span>Régulièrement</span></label>
-              <label class="option-chip"><input type="radio" name="aut6" value="Parfois"> <span>Parfois</span></label>
-              <label class="option-chip"><input type="radio" name="aut6" value="Jamais"> <span>Jamais</span></label>
-            </div>
-          </div>
-
-          <div class="critere">
-            <span class="critere-label">2.7 Je me fixe des objectifs et je connais des moyens de les atteindre.</span>
-            <div class="options">
-              <label class="option-chip"><input type="radio" name="aut7" value="Toujours"> <span>Toujours</span></label>
-              <label class="option-chip"><input type="radio" name="aut7" value="Régulièrement"> <span>Régulièrement</span></label>
-              <label class="option-chip"><input type="radio" name="aut7" value="Parfois"> <span>Parfois</span></label>
-              <label class="option-chip"><input type="radio" name="aut7" value="Jamais"> <span>Jamais</span></label>
-            </div>
-          </div>
-
-          <div class="critere">
-            <span class="critere-label">2.8 J’anticipe des problèmes (projet final).</span>
-            <div class="options">
-              <label class="option-chip"><input type="radio" name="aut8" value="Toujours"> <span>Toujours</span></label>
-              <label class="option-chip"><input type="radio" name="aut8" value="Régulièrement"> <span>Régulièrement</span></label>
-              <label class="option-chip"><input type="radio" name="aut8" value="Parfois"> <span>Parfois</span></label>
-              <label class="option-chip"><input type="radio" name="aut8" value="Jamais"> <span>Jamais</span></label>
-            </div>
+        <div class="critere">
+          <span class="critere-label">1.2 Le travail fourni est conforme aux exigences.</span>
+          <div class="options">
+            <label class="option-chip"><input type="radio" name="rig2" value="Toujours"> <span>Toujours</span></label>
+            <label class="option-chip"><input type="radio" name="rig2" value="Régulièrement">
+              <span>Régulièrement</span></label>
+            <label class="option-chip"><input type="radio" name="rig2" value="Parfois"> <span>Parfois</span></label>
+            <label class="option-chip"><input type="radio" name="rig2" value="Jamais"> <span>Jamais</span></label>
+            <label class="option-chip"><input type="radio" name="rig2" value="NA/NO"> <span>NA/NO</span></label>
           </div>
         </div>
 
-        <div class="form-group">
-          <h3>Objectifs</h3>
-          <label for="defisSession">Défis pour la prochaine session :</label>
-          <textarea id="defisSession" rows="4" placeholder="Vos objectifs et défis personnels..."></textarea>
+        <div class="critere">
+          <span class="critere-label">1.3 Je fournis des explications et des résultats clairs et concis.</span>
+          <div class="options">
+            <label class="option-chip"><input type="radio" name="rig3" value="Toujours"> <span>Toujours</span></label>
+            <label class="option-chip"><input type="radio" name="rig3" value="Régulièrement">
+              <span>Régulièrement</span></label>
+            <label class="option-chip"><input type="radio" name="rig3" value="Parfois"> <span>Parfois</span></label>
+            <label class="option-chip"><input type="radio" name="rig3" value="Jamais"> <span>Jamais</span></label>
+            <label class="option-chip"><input type="radio" name="rig3" value="NA/NO"> <span>NA/NO</span></label>
+          </div>
         </div>
 
-        <button type="submit" id="sauvegarder" class="btn-principal">Enregistrer ma fiche</button>
-        <p id="message-sauvegarde" class="message"></p>
-      </form>
-    </section>
+        <div class="critere">
+          <span class="critere-label">1.4 J’indique systématiquement les unités associées à chaque chiffre.</span>
+          <div class="options">
+            <label class="option-chip"><input type="radio" name="rig4" value="Toujours"> <span>Toujours</span></label>
+            <label class="option-chip"><input type="radio" name="rig4" value="Régulièrement">
+              <span>Régulièrement</span></label>
+            <label class="option-chip"><input type="radio" name="rig4" value="Parfois"> <span>Parfois</span></label>
+            <label class="option-chip"><input type="radio" name="rig4" value="Jamais"> <span>Jamais</span></label>
+            <label class="option-chip"><input type="radio" name="rig4" value="NA/NO"> <span>NA/NO</span></label>
+          </div>
+        </div>
+
+        <div class="critere">
+          <span class="critere-label">1.5 Le nombre de chiffres significatifs est correct.</span>
+          <div class="options">
+            <label class="option-chip"><input type="radio" name="rig5" value="Toujours"> <span>Toujours</span></label>
+            <label class="option-chip"><input type="radio" name="rig5" value="Régulièrement">
+              <span>Régulièrement</span></label>
+            <label class="option-chip"><input type="radio" name="rig5" value="Parfois"> <span>Parfois</span></label>
+            <label class="option-chip"><input type="radio" name="rig5" value="Jamais"> <span>Jamais</span></label>
+            <label class="option-chip"><input type="radio" name="rig5" value="NA/NO"> <span>NA/NO</span></label>
+          </div>
+        </div>
+
+        <div class="critere">
+          <span class="critere-label">1.6 Les symboles et la terminologie sont utilisés de manière conforme.</span>
+          <div class="options">
+            <label class="option-chip"><input type="radio" name="rig6" value="Toujours"> <span>Toujours</span></label>
+            <label class="option-chip"><input type="radio" name="rig6" value="Régulièrement">
+              <span>Régulièrement</span></label>
+            <label class="option-chip"><input type="radio" name="rig6" value="Parfois"> <span>Parfois</span></label>
+            <label class="option-chip"><input type="radio" name="rig6" value="Jamais"> <span>Jamais</span></label>
+            <label class="option-chip"><input type="radio" name="rig6" value="NA/NO"> <span>NA/NO</span></label>
+          </div>
+        </div>
+
+        <div class="critere">
+          <span class="critere-label">1.7 J’indique un exemple de calcul dans mes comptes-rendus.</span>
+          <div class="options">
+            <label class="option-chip"><input type="radio" name="rig7" value="Toujours"> <span>Toujours</span></label>
+            <label class="option-chip"><input type="radio" name="rig7" value="Régulièrement">
+              <span>Régulièrement</span></label>
+            <label class="option-chip"><input type="radio" name="rig7" value="Parfois"> <span>Parfois</span></label>
+            <label class="option-chip"><input type="radio" name="rig7" value="Jamais"> <span>Jamais</span></label>
+            <label class="option-chip"><input type="radio" name="rig7" value="NA/NO"> <span>NA/NO</span></label>
+          </div>
+        </div>
+
+        <div class="critere">
+          <span class="critere-label">1.8 Je cite les sources avec intégrité.</span>
+          <div class="options">
+            <label class="option-chip"><input type="radio" name="rig8" value="Toujours"> <span>Toujours</span></label>
+            <label class="option-chip"><input type="radio" name="rig8" value="Régulièrement">
+              <span>Régulièrement</span></label>
+            <label class="option-chip"><input type="radio" name="rig8" value="Parfois"> <span>Parfois</span></label>
+            <label class="option-chip"><input type="radio" name="rig8" value="Jamais"> <span>Jamais</span></label>
+            <label class="option-chip"><input type="radio" name="rig8" value="NA/NO"> <span>NA/NO</span></label>
+          </div>
+        </div>
+        <label for="defisSessionRigueurScientifique">Défis pour la prochaine session :</label>
+        <textarea id="defisSessionRigueurScientifique" rows="4"
+          placeholder="Vos objectifs et défis personnels..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <h3>2. Autonomie</h3>
+
+        <div class="critere">
+          <span class="critere-label">2.1 Je prends des décisions par moi-même et démontre de l’initiative.</span>
+          <div class="options">
+            <label class="option-chip"><input type="radio" name="aut1" value="Toujours"> <span>Toujours</span></label>
+            <label class="option-chip"><input type="radio" name="aut1" value="Régulièrement">
+              <span>Régulièrement</span></label>
+            <label class="option-chip"><input type="radio" name="aut1" value="Parfois"> <span>Parfois</span></label>
+            <label class="option-chip"><input type="radio" name="aut1" value="Jamais"> <span>Jamais</span></label>
+            <label class="option-chip"><input type="radio" name="aut1" value="NA/NO"> <span>NA/NO</span></label>
+          </div>
+        </div>
+
+        <div class="critere">
+          <span class="critere-label">2.2 Je recherche l’information nécessaire.</span>
+          <div class="options">
+            <label class="option-chip"><input type="radio" name="aut2" value="Toujours"> <span>Toujours</span></label>
+            <label class="option-chip"><input type="radio" name="aut2" value="Régulièrement">
+              <span>Régulièrement</span></label>
+            <label class="option-chip"><input type="radio" name="aut2" value="Parfois"> <span>Parfois</span></label>
+            <label class="option-chip"><input type="radio" name="aut2" value="Jamais"> <span>Jamais</span></label>
+            <label class="option-chip"><input type="radio" name="aut2" value="NA/NO"> <span>NA/NO</span></label>
+          </div>
+        </div>
+
+        <div class="critere">
+          <span class="critere-label">2.3 Je travaille efficacement sans supervision.</span>
+          <div class="options">
+            <label class="option-chip"><input type="radio" name="aut3" value="Toujours"> <span>Toujours</span></label>
+            <label class="option-chip"><input type="radio" name="aut3" value="Régulièrement">
+              <span>Régulièrement</span></label>
+            <label class="option-chip"><input type="radio" name="aut3" value="Parfois"> <span>Parfois</span></label>
+            <label class="option-chip"><input type="radio" name="aut3" value="Jamais"> <span>Jamais</span></label>
+            <label class="option-chip"><input type="radio" name="aut3" value="NA/NO"> <span>NA/NO</span></label>
+          </div>
+        </div>
+
+        <div class="critere">
+          <span class="critere-label">2.4 Je demande du soutien quand j’en ai besoin.</span>
+          <div class="options">
+            <label class="option-chip"><input type="radio" name="aut4" value="Toujours"> <span>Toujours</span></label>
+            <label class="option-chip"><input type="radio" name="aut4" value="Régulièrement">
+              <span>Régulièrement</span></label>
+            <label class="option-chip"><input type="radio" name="aut4" value="Parfois"> <span>Parfois</span></label>
+            <label class="option-chip"><input type="radio" name="aut4" value="Jamais"> <span>Jamais</span></label>
+            <label class="option-chip"><input type="radio" name="aut4" value="NA/NO"> <span>NA/NO</span></label>
+          </div>
+        </div>
+
+        <div class="critere">
+          <span class="critere-label">2.5 Je compose avec les contraintes afin de poursuivre mon travail.</span>
+          <div class="options">
+            <label class="option-chip"><input type="radio" name="aut5" value="Toujours"> <span>Toujours</span></label>
+            <label class="option-chip"><input type="radio" name="aut5" value="Régulièrement">
+              <span>Régulièrement</span></label>
+            <label class="option-chip"><input type="radio" name="aut5" value="Parfois"> <span>Parfois</span></label>
+            <label class="option-chip"><input type="radio" name="aut5" value="Jamais"> <span>Jamais</span></label>
+            <label class="option-chip"><input type="radio" name="aut5" value="NA/NO"> <span>NA/NO</span></label>
+          </div>
+        </div>
+
+        <div class="critere">
+          <span class="critere-label">2.6 Je planifie mon temps de manière à respecter les échéanciers.</span>
+          <div class="options">
+            <label class="option-chip"><input type="radio" name="aut6" value="Toujours"> <span>Toujours</span></label>
+            <label class="option-chip"><input type="radio" name="aut6" value="Régulièrement">
+              <span>Régulièrement</span></label>
+            <label class="option-chip"><input type="radio" name="aut6" value="Parfois"> <span>Parfois</span></label>
+            <label class="option-chip"><input type="radio" name="aut6" value="Jamais"> <span>Jamais</span></label>
+            <label class="option-chip"><input type="radio" name="aut6" value="NA/NO"> <span>NA/NO</span></label>
+          </div>
+        </div>
+
+        <div class="critere">
+          <span class="critere-label">2.7 Je me fixe des objectifs et je connais des moyens de les atteindre.</span>
+          <div class="options">
+            <label class="option-chip"><input type="radio" name="aut7" value="Toujours"> <span>Toujours</span></label>
+            <label class="option-chip"><input type="radio" name="aut7" value="Régulièrement">
+              <span>Régulièrement</span></label>
+            <label class="option-chip"><input type="radio" name="aut7" value="Parfois"> <span>Parfois</span></label>
+            <label class="option-chip"><input type="radio" name="aut7" value="Jamais"> <span>Jamais</span></label>
+            <label class="option-chip"><input type="radio" name="aut7" value="NA/NO"> <span>NA/NO</span></label>
+          </div>
+        </div>
+
+        <div class="critere">
+          <span class="critere-label">2.8 J’anticipe des problèmes (projet final).</span>
+          <div class="options">
+            <label class="option-chip"><input type="radio" name="aut8" value="Toujours"> <span>Toujours</span></label>
+            <label class="option-chip"><input type="radio" name="aut8" value="Régulièrement">
+              <span>Régulièrement</span></label>
+            <label class="option-chip"><input type="radio" name="aut8" value="Parfois"> <span>Parfois</span></label>
+            <label class="option-chip"><input type="radio" name="aut8" value="Jamais"> <span>Jamais</span></label>
+            <label class="option-chip"><input type="radio" name="aut8" value="NA/NO"> <span>NA/NO</span></label>
+          </div>
+        </div>
+        <label for="defisSessionAutonomie">Défis pour la prochaine session :</label>
+        <textarea id="defisSessionAutonomie" rows="4" placeholder="Vos objectifs et défis personnels..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <h3>3. Sens critique</h3>
+
+        <div class="critere">
+          <span class="critere-label">3.1 Je compare une nouvelle information à d’autres informations.</span>
+          <div class="options">
+            <label class="option-chip"><input type="radio" name="crit1" value="Toujours"> <span>Toujours</span></label>
+            <label class="option-chip"><input type="radio" name="crit1" value="Régulièrement">
+              <span>Régulièrement</span></label>
+            <label class="option-chip"><input type="radio" name="crit1" value="Parfois"> <span>Parfois</span></label>
+            <label class="option-chip"><input type="radio" name="crit1" value="Jamais"> <span>Jamais</span></label>
+            <label class="option-chip"><input type="radio" name="crit1" value="NA/NO"> <span>NA/NO</span></label>
+          </div>
+        </div>
+
+        <div class="critere">
+          <span class="critere-label">3.2 J’utilise les outils mathématiques et statistiques afin d’interpréter des
+            données.</span>
+          <div class="options">
+            <label class="option-chip"><input type="radio" name="crit2" value="Toujours"> <span>Toujours</span></label>
+            <label class="option-chip"><input type="radio" name="crit2" value="Régulièrement">
+              <span>Régulièrement</span></label>
+            <label class="option-chip"><input type="radio" name="crit2" value="Parfois"> <span>Parfois</span></label>
+            <label class="option-chip"><input type="radio" name="crit2" value="Jamais"> <span>Jamais</span></label>
+            <label class="option-chip"><input type="radio" name="crit2" value="NA/NO"> <span>NA/NO</span></label>
+          </div>
+        </div>
+
+        <div class="critere">
+          <span class="critere-label">3.3 Je peux justifier mes choix (en tentant de limiter les biais
+            méthodologiques).</span>
+          <div class="options">
+            <label class="option-chip"><input type="radio" name="crit3" value="Toujours"> <span>Toujours</span></label>
+            <label class="option-chip"><input type="radio" name="crit3" value="Régulièrement">
+              <span>Régulièrement</span></label>
+            <label class="option-chip"><input type="radio" name="crit3" value="Parfois"> <span>Parfois</span></label>
+            <label class="option-chip"><input type="radio" name="crit3" value="Jamais"> <span>Jamais</span></label>
+            <label class="option-chip"><input type="radio" name="crit3" value="NA/NO"> <span>NA/NO</span></label>
+          </div>
+        </div>
+
+        <div class="critere">
+          <span class="critere-label">3.4 Je vérifie la validité d’une information.</span>
+          <div class="options">
+            <label class="option-chip"><input type="radio" name="crit4" value="Toujours"> <span>Toujours</span></label>
+            <label class="option-chip"><input type="radio" name="crit4" value="Régulièrement">
+              <span>Régulièrement</span></label>
+            <label class="option-chip"><input type="radio" name="crit4" value="Parfois"> <span>Parfois</span></label>
+            <label class="option-chip"><input type="radio" name="crit4" value="Jamais"> <span>Jamais</span></label>
+            <label class="option-chip"><input type="radio" name="crit4" value="NA/NO"> <span>NA/NO</span></label>
+          </div>
+        </div>
+
+        <div class="critere">
+          <span class="critere-label">3.5 Lorsque confronté·e à une incohérence, une contradiction ou une information
+            contraire, je suis capable de justifier ma décision et de la remettre en question.</span>
+          <div class="options">
+            <label class="option-chip"><input type="radio" name="crit5" value="Toujours"> <span>Toujours</span></label>
+            <label class="option-chip"><input type="radio" name="crit5" value="Régulièrement">
+              <span>Régulièrement</span></label>
+            <label class="option-chip"><input type="radio" name="crit5" value="Parfois"> <span>Parfois</span></label>
+            <label class="option-chip"><input type="radio" name="crit5" value="Jamais"> <span>Jamais</span></label>
+            <label class="option-chip"><input type="radio" name="crit5" value="NA/NO"> <span>NA/NO</span></label>
+          </div>
+        </div>
+
+        <div class="critere">
+          <span class="critere-label">3.6 Je pose des questions pour clarifier des concepts.</span>
+          <div class="options">
+            <label class="option-chip"><input type="radio" name="crit6" value="Toujours"> <span>Toujours</span></label>
+            <label class="option-chip"><input type="radio" name="crit6" value="Régulièrement">
+              <span>Régulièrement</span></label>
+            <label class="option-chip"><input type="radio" name="crit6" value="Parfois"> <span>Parfois</span></label>
+            <label class="option-chip"><input type="radio" name="crit6" value="Jamais"> <span>Jamais</span></label>
+            <label class="option-chip"><input type="radio" name="crit6" value="NA/NO"> <span>NA/NO</span></label>
+          </div>
+        </div>
+        <label for="defisSessionSensCritique">Défis pour la prochaine session :</label>
+        <textarea id="defisSessionSensCritique" rows="4" placeholder="Vos objectifs et défis personnels..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <h3>4. Esprit de collaboration</h3>
+
+        <div class="critere">
+          <span class="critere-label">4.1 Je me prépare pour les réunions d’équipe et j’avise mes coéquipiers de toute
+            absence.</span>
+          <div class="options">
+            <label class="option-chip"><input type="radio" name="col1" value="Toujours"> <span>Toujours</span></label>
+            <label class="option-chip"><input type="radio" name="col1" value="Régulièrement">
+              <span>Régulièrement</span></label>
+            <label class="option-chip"><input type="radio" name="col1" value="Parfois"> <span>Parfois</span></label>
+            <label class="option-chip"><input type="radio" name="col1" value="Jamais"> <span>Jamais</span></label>
+            <label class="option-chip"><input type="radio" name="col1" value="NA/NO"> <span>NA/NO</span></label>
+          </div>
+        </div>
+
+        <div class="critere">
+          <span class="critere-label">4.2 Je démontre de l’enthousiasme envers le projet collectif.</span>
+          <div class="options">
+            <label class="option-chip"><input type="radio" name="col2" value="Toujours"> <span>Toujours</span></label>
+            <label class="option-chip"><input type="radio" name="col2" value="Régulièrement">
+              <span>Régulièrement</span></label>
+            <label class="option-chip"><input type="radio" name="col2" value="Parfois"> <span>Parfois</span></label>
+            <label class="option-chip"><input type="radio" name="col2" value="Jamais"> <span>Jamais</span></label>
+            <label class="option-chip"><input type="radio" name="col2" value="NA/NO"> <span>NA/NO</span></label>
+          </div>
+        </div>
+
+        <div class="critere">
+          <span class="critere-label">4.3 Je reconnais et j’utilise les forces et les capacités de mes
+            coéquipiers.</span>
+          <div class="options">
+            <label class="option-chip"><input type="radio" name="col3" value="Toujours"> <span>Toujours</span></label>
+            <label class="option-chip"><input type="radio" name="col3" value="Régulièrement">
+              <span>Régulièrement</span></label>
+            <label class="option-chip"><input type="radio" name="col3" value="Parfois"> <span>Parfois</span></label>
+            <label class="option-chip"><input type="radio" name="col3" value="Jamais"> <span>Jamais</span></label>
+            <label class="option-chip"><input type="radio" name="col3" value="NA/NO"> <span>NA/NO</span></label>
+          </div>
+        </div>
+
+        <div class="critere">
+          <span class="critere-label">4.4 Je contribue, en classe comme en équipe, à la recherche de solutions en
+            partageant mes idées et opinions.</span>
+          <div class="options">
+            <label class="option-chip"><input type="radio" name="col4" value="Toujours"> <span>Toujours</span></label>
+            <label class="option-chip"><input type="radio" name="col4" value="Régulièrement">
+              <span>Régulièrement</span></label>
+            <label class="option-chip"><input type="radio" name="col4" value="Parfois"> <span>Parfois</span></label>
+            <label class="option-chip"><input type="radio" name="col4" value="Jamais"> <span>Jamais</span></label>
+            <label class="option-chip"><input type="radio" name="col4" value="NA/NO"> <span>NA/NO</span></label>
+          </div>
+        </div>
+
+        <div class="critere">
+          <span class="critere-label">4.5 J’assume différents rôles et responsabilités au sein d’une équipe de
+            travail.</span>
+          <div class="options">
+            <label class="option-chip"><input type="radio" name="col5" value="Toujours"> <span>Toujours</span></label>
+            <label class="option-chip"><input type="radio" name="col5" value="Régulièrement">
+              <span>Régulièrement</span></label>
+            <label class="option-chip"><input type="radio" name="col5" value="Parfois"> <span>Parfois</span></label>
+            <label class="option-chip"><input type="radio" name="col5" value="Jamais"> <span>Jamais</span></label>
+            <label class="option-chip"><input type="radio" name="col5" value="NA/NO"> <span>NA/NO</span></label>
+          </div>
+        </div>
+
+        <div class="critere">
+          <span class="critere-label">4.6 J’accueille la diversité d’idées et d’opinions, je recherche le consensus et
+            m’y rallie au besoin.</span>
+          <div class="options">
+            <label class="option-chip"><input type="radio" name="col6" value="Toujours"> <span>Toujours</span></label>
+            <label class="option-chip"><input type="radio" name="col6" value="Régulièrement">
+              <span>Régulièrement</span></label>
+            <label class="option-chip"><input type="radio" name="col6" value="Parfois"> <span>Parfois</span></label>
+            <label class="option-chip"><input type="radio" name="col6" value="Jamais"> <span>Jamais</span></label>
+            <label class="option-chip"><input type="radio" name="col6" value="NA/NO"> <span>NA/NO</span></label>
+          </div>
+        </div>
+
+        <div class="critere">
+          <span class="critere-label">4.7 Je contribue à créer un climat de travail agréable et efficace par mon
+            comportement, mes propos et mon humeur.</span>
+          <div class="options">
+            <label class="option-chip"><input type="radio" name="col7" value="Toujours"> <span>Toujours</span></label>
+            <label class="option-chip"><input type="radio" name="col7" value="Régulièrement">
+              <span>Régulièrement</span></label>
+            <label class="option-chip"><input type="radio" name="col7" value="Parfois"> <span>Parfois</span></label>
+            <label class="option-chip"><input type="radio" name="col7" value="Jamais"> <span>Jamais</span></label>
+            <label class="option-chip"><input type="radio" name="col7" value="NA/NO"> <span>NA/NO</span></label>
+          </div>
+        </div>
+        <label for="defisSessionCollaboration">Défis pour la prochaine session :</label>
+        <textarea id="defisSessionCollaboration" rows="4" placeholder="Vos objectifs et défis personnels..."></textarea>
+      </div>
+
+      <button type="submit" id="sauvegarder" class="btn-principal">Enregistrer ma fiche</button>
+      <p id="message-sauvegarde" class="message"></p>
+    </form>
+  </section>
   </main>
 
   <footer>
