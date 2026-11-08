@@ -169,7 +169,7 @@ function demarrer() {
         const data = {
           nomCompletEleve : document.getElementById('nomCompletEleve')?.value || "",
           nomProfesseur: document.getElementById('nomProfesseur')?.value.trim() || "",
-          session: document.getElementById('sessionActuelle')?.value || "Hiver",
+          session: document.getElementById('sessionActuelle')?.value || "Automne 2026",
           cours: evaluationForm.elements['cours1']?.value || "",
           avatarUrl: avatarUrl, // Stockage de l'URL Supabase dans Firestore
           defis: {},
