@@ -315,12 +315,15 @@ button.lien:hover {
 
 .options {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  /* Une colonne par option, toutes sur une seule ligne (4 pour Cours, 5 pour les critères) */
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   gap: 0.5rem;
 }
 
 @media (max-width: 600px) {
   .options {
+    grid-auto-flow: row;
     grid-template-columns: repeat(2, 1fr);
   }
 }
